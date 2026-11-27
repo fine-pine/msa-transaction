@@ -1,0 +1,55 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: msa
+    folder: msa
+    interval: 60s
+    rules:
+      - uid: shipping-command-repeated
+        title: ShippingCommandRepeated
+        condition: A
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: saga_shipping_create_max >= bool 10
+              instant: true
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: 배송 명령 10회 이상 발행된 주문 있음
+
+      - uid: service-down
+        title: ServiceDown
+        condition: A
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: up == bool 0
+              instant: true
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: '{{ $labels.job }} 5분 이상 수집 실패'
+
+      - uid: service-error-rate
+        title: ServiceErrorRate
+        condition: A
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: sum by (job) (increase(logback_events_total{level="error"}[5m])) >= bool 10
+              instant: true
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: '{{ $labels.job }} error 로그 5분간 10건 이상'

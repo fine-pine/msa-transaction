@@ -121,7 +121,7 @@ public class OrderSaga {
 			accountClient.refund(orderId, order.getAccountId(), order.getAmount());
 			productService.increase(orderId);
 		} catch (RuntimeException e) {
-			log.warn("보상 실패. orderId={}", orderId, e);
+			log.error("보상 실패. orderId={}", orderId, e);
 		}
 	}
 

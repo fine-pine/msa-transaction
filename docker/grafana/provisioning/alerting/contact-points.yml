@@ -1,0 +1,10 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: manual
+    receivers:
+      - uid: manual-slack
+        type: slack
+        settings:
+          url: $SLACK_WEBHOOK_URL

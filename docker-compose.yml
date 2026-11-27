@@ -38,3 +38,31 @@ services:
       - /kafka/bin/connect-standalone.sh
       - /debezium/connect-standalone.properties
       - /debezium/outbox-connector.json
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    volumes:
+      - ./docker/prometheus:/etc/prometheus:ro
+
+  loki:
+    image: grafana/loki:3.7.10
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    depends_on:
+      - loki
+    volumes:
+      - ./docker/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./logs:/var/log/msa:ro
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    depends_on:
+      - prometheus
+      - loki
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-https://hooks.slack.com/services/REPLACE_ME}
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
